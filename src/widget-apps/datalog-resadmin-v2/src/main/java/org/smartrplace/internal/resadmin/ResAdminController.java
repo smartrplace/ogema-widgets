@@ -30,7 +30,6 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
@@ -85,6 +84,9 @@ import de.iwes.util.performanceeval.ExecutionTimeLogger;
 import de.iwes.util.resource.ResourceHelper;
 import de.iwes.util.resourcelist.ResourceListHelper;
 import java.io.Writer;
+import java.nio.file.Paths;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // here the controller logic is implemented
 public class ResAdminController {
@@ -598,7 +600,7 @@ public class ResAdminController {
 			copyFileIfExists(bFile, destDirStr);
 			bFile = new File("./config", "ParameterDefinition.xml");
 			copyFileIfExists(bFile, destDirStr);
-			
+			copyLocalGatewayConfig(destDir);
 			//copy entire folder config
 			copyDirectoryIfExists(new File("./config"), destDir);
 			copyDirectoryIfExists(new File("./security"), destDir);
@@ -650,6 +652,81 @@ public class ResAdminController {
 			return zip;
 		}
 		return destDir;
+	}
+	
+	private void copyLocalGatewayConfig(File dest) {
+		String gwId = System.getProperty("org.smartrplace.remotesupervision.gateway.id");
+		if (gwId == null) {
+			log.warn("gateway ID not set");
+			return;
+		}
+		Path gwConfigPath = Paths.get("gw" + gwId);
+		if (Files.exists(gwConfigPath)) {
+			log.debug("copying local gateway config");
+			copyDirectoryIfExists(gwConfigPath.toFile(), dest);
+		} else {
+			log.debug("no local gateway config in {}", gwConfigPath);
+		}
+		
+		Path rundir = Paths.get(System.getProperty("user.dir"));
+		
+		try {
+			if (rundir.getFileName().toString().equals("ogema")) {
+				// assume local installation
+				// copy SSH keys
+				Path keys = dest.toPath().resolve("keys");
+				Files.find(Paths.get(System.getProperty("user.home"),".ssh"), 1, (p, a) -> {
+					String filename = p.getFileName().toString();
+					return filename.matches("id_.*_gitlab.*")
+							|| filename.matches("id_.*_tunnel.*");
+				}).forEach(p -> {
+					try {
+						Files.createDirectories(keys);
+						Files.copy(p, keys.resolve(p.getFileName()));
+					} catch (IOException ex) {
+						log.warn("copy failed", ex);
+					}
+				});
+				// copy extra services
+				Path services = dest.toPath().resolve("services");
+				Files.find(rundir, 1, (p, a) -> {
+					String filename = p.getFileName().toString();
+					return filename.matches(".*service");
+				}).forEach(p -> {
+					try {
+						Files.createDirectories(services);
+						Files.copy(p, services.resolve(p.getFileName()));
+					} catch (IOException ex) {
+						log.warn("copy failed", ex);
+					}
+				});
+				// copy maven settings
+				Path m2settings = Paths.get(System.getProperty("user.home"),".m2", "settings.xml");
+				if (Files.exists(m2settings)) {
+					Files.createDirectories(dest.toPath().resolve("mvn"));
+					Files.copy(m2settings, dest.toPath().resolve("mvn").resolve(m2settings.getFileName()));
+				}
+			} else {
+				// assume cloud gateway
+				// copy SSH keys
+				Path keys = dest.toPath().resolve("keys");
+				Files.find(rundir, 1, (p, a) -> {
+					String filename = p.getFileName().toString();
+					return filename.matches("id_.*_" + gwId + ".*");
+				}).forEach(p -> {
+					try {
+						Files.createDirectories(keys);
+						Files.copy(p, keys.resolve(p.getFileName()));
+					} catch (IOException ex) {
+						log.warn("copy failed", ex);
+					}
+				});
+			}
+		} catch (IOException ioex) {
+			log.warn("bug", ioex);
+		}
+		
+		
 	}
 	
 	private class RefData {
