@@ -216,7 +216,7 @@ public class ResAdminApp implements BundleActivator, Application {
 	        log = appManager.getLogger();
 	
 	        // 
-	        controller = new ResAdminController(appMan);
+	        controller = new ResAdminController(appMan, ctx);
 			
 	 		if(!Boolean.getBoolean("org.smartrplace.internal.resadmin.registerpagelate")) {
 				//register a web page with dynamically generated HTML

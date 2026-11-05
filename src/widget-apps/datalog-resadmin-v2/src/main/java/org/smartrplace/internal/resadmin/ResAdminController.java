@@ -85,8 +85,8 @@ import de.iwes.util.resource.ResourceHelper;
 import de.iwes.util.resourcelist.ResourceListHelper;
 import java.io.Writer;
 import java.nio.file.Paths;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.BundleException;
 
 // here the controller logic is implemented
 public class ResAdminController {
@@ -99,6 +99,7 @@ public class ResAdminController {
 	public OgemaLogger log;
     public final ApplicationManager appMan;
     private final ResourcePatternAccess advAcc;
+	private final BundleContext ctx;
 
 	public final ResAdminConfig appConfigData;
 	//private final ResourceList<?> specialDeviceList;
@@ -123,7 +124,8 @@ public class ResAdminController {
 	 
     String stdDir = null;
 	
-    public ResAdminController(ApplicationManager appMan) {
+    public ResAdminController(ApplicationManager appMan, BundleContext ctx) {
+		this.ctx = ctx;
 		this.appMan = appMan;
 		this.log = appMan.getLogger();
 		this.advAcc = appMan.getResourcePatternAccess();
@@ -168,6 +170,15 @@ public class ResAdminController {
 					}*/
 				} catch(SecurityException e) {
 					log.error("Access denied",e);
+				} finally {
+					if (Boolean.parseBoolean(System.getenv("SHUTDOWN_AFTER_REPLAY"))) {
+						try {
+							log.info("stopping framework after replay...");
+							ctx.getBundle(0).stop();
+						} catch (BundleException ex) {
+							log.error("stop failed", ex);
+						}
+					}
 				}
 			} else {  // resource already exists (appears in case of non-clean start)
 				log.warn("ResAdmin app detected non-clean start, directory would be: {}",replayDir);
