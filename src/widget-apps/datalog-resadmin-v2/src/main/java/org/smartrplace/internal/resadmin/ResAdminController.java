@@ -684,6 +684,7 @@ public class ResAdminController {
 		try {
 			if (rundir.getFileName().toString().equals("ogema")) {
 				// assume local installation
+				/*
 				// copy SSH keys
 				Path keys = dest.toPath().resolve("keys");
 				Files.find(Paths.get(System.getProperty("user.home"),".ssh"), 1, (p, a) -> {
@@ -698,6 +699,7 @@ public class ResAdminController {
 						log.warn("copy failed", ex);
 					}
 				});
+				*/
 				// copy extra services
 				Path services = dest.toPath().resolve("services");
 				Files.find(rundir, 1, (p, a) -> {
@@ -719,6 +721,7 @@ public class ResAdminController {
 				}
 			} else {
 				// assume cloud gateway
+				/*
 				// copy SSH keys
 				Path keys = dest.toPath().resolve("keys");
 				Files.find(rundir, 1, (p, a) -> {
@@ -732,6 +735,7 @@ public class ResAdminController {
 						log.warn("copy failed", ex);
 					}
 				});
+				*/
 			}
 		} catch (IOException ioex) {
 			log.warn("bug", ioex);
