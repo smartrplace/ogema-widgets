@@ -21,6 +21,8 @@ function Dropdown(servletPath, widgetID) {
     this.syncParams = function() {
 		var val = tmp.dropdown[0].querySelector("select").value;
 		var url = new URL(window.location);
+		if (url.searchParams.get(tmp.syncParam) === val)
+			return; // avoid identical history entries on every update
 		url.searchParams.set(tmp.syncParam, val);
 		window.history.pushState(null, "", url);
 	};
