@@ -52,9 +52,15 @@ import de.iwes.widgets.api.widgets.localisation.OgemaLocale;
 public class RoomHelper {
 	public static final String ROOM_TOPLELVEL_NAME = "rooms";
 	
+	/** Room type not set*/
+	public static final int UNDEFINED = 0;
 	public static final int LIVING = 1;
+	public static final int LIVING_KITCHEN = 2;
+	public static final int KITCHEN = 3;
+	public static final int BATH_ROOM = 4;
 	public static final int TOILET = 5;
 	public static final int CORRIDOR = 6;
+	public static final int STAIRCASE = 7;
 	public static final int STORE_ROOM = 8;
 	public static final int SLEEPING = 10;
 	public static final int GARAGE = 20;
@@ -63,9 +69,16 @@ public class RoomHelper {
 	public static final int MEETING = 101;
 	public static final int LARGE_OFFICE = 102;
 	public static final int KITCHEN_COMM = 200;
+	public static final int DINING_AREA = 210;
 	public static final int OUTSIDE = 500;
 	public static final int OTHER = 900;
+	/** Custom room types start with this value*/
 	public static final int CUSTOM = 10000;
+
+	/** All room types defined above except {@link #UNDEFINED}*/
+	public static final int[] ALL_ROOM_TYPES = new int[] {LIVING, LIVING_KITCHEN, KITCHEN, BATH_ROOM, TOILET, CORRIDOR,
+			STAIRCASE, STORE_ROOM, SLEEPING, GARAGE, TECHNICAL_ROOM, OFFICE, MEETING, LARGE_OFFICE, KITCHEN_COMM,
+			DINING_AREA, OUTSIDE, OTHER, CUSTOM};
 
 	public static final String ROOM_TENANT_NAME_RES = "tenantRoomName";
 
@@ -289,9 +302,9 @@ public class RoomHelper {
 		switch(type) {
 		case 0:
 			if (locale == OgemaLocale.GERMAN)
-				return "Außen";
+				return "undefiniert";
 			if (locale == OgemaLocale.FRENCH)
-				return "extérieur";
+				return "indéfini";
 		case 1:
 			if (locale == OgemaLocale.GERMAN)
 				return "Wohnzimmer";
@@ -372,6 +385,11 @@ public class RoomHelper {
 				return "Speisesaal";
 			if (locale == OgemaLocale.FRENCH)
 				return "salle communale";
+		case 500:
+			if (locale == OgemaLocale.GERMAN)
+				return "Außen";
+			if (locale == OgemaLocale.FRENCH)
+				return "extérieur";
 		case 900:
 			if (locale == OgemaLocale.GERMAN)
 				return "Sonstige";
@@ -392,7 +410,8 @@ public class RoomHelper {
 	 * @see Room#type()
 	 */
 	public static int[] getRoomTypeKeys() {
-		return new int[]{ 0,1,2,3,4,5,6,7,8,10,20,100,101,200,210 };
+		return new int[]{ UNDEFINED, LIVING, LIVING_KITCHEN, KITCHEN, BATH_ROOM, TOILET, CORRIDOR, STAIRCASE, STORE_ROOM,
+				SLEEPING, GARAGE, TECHNICAL_ROOM, OFFICE, MEETING, LARGE_OFFICE, KITCHEN_COMM, DINING_AREA, OUTSIDE, OTHER };
 	}
 
 	@Deprecated 
